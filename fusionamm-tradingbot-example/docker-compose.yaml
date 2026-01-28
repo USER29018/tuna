@@ -1,0 +1,15 @@
+services:
+  server:
+    build:
+      context: .
+      target: final
+    environment:
+      - RPC_URL=${RPC_URL}
+      - WSS_RPC_URL=${WSS_RPC_URL}
+      - STRATEGY=${STRATEGY}
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 20s
+        max_attempts: 10
+        window: 1ms

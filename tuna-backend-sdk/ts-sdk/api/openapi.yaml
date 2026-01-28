@@ -1,0 +1,5534 @@
+openapi: 3.1.0
+info:
+  title: DefiTuna API
+  description: Public API for DefiTuna protocol
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.0
+servers:
+- url: /api
+  description: API base path
+paths:
+  /v1/lp-spot-leaderboard:
+    get:
+      tags:
+      - Leaderboards
+      summary: Request LP and Spot leaderboard
+      operationId: get_lp_spot_leaderboard
+      parameters:
+      - name: period
+        in: query
+        description: 'Period of time to consider (default: week)'
+        required: false
+        schema:
+          $ref: '#/components/schemas/LeaderboardPeriod'
+      - name: sort_by
+        in: query
+        description: 'Sort by profit or percent (default: percent)'
+        required: false
+        schema:
+          $ref: '#/components/schemas/LeaderboardSortBy'
+      - name: search
+        in: query
+        description: 'Search by authority address (default: None)'
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        description: 'Page in the leaderboard (default: 1)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      - name: page_size
+        in: query
+        description: 'Page size of the leaderboard (default: 10)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LeaderboardItemDto'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaderboardError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaderboardError500Error'
+  /v1/markets:
+    get:
+      tags:
+      - Markets
+      summary: Request all markets
+      operationId: get_markets
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MarketDto'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/markets/{market_address}:
+    get:
+      tags:
+      - Markets
+      summary: Request market data
+      operationId: get_market
+      parameters:
+      - name: market_address
+        in: path
+        description: Market address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MarketDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketError500Error'
+  /v1/mints:
+    get:
+      tags:
+      - Mints
+      summary: Request all mints
+      operationId: get_mints
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MintDto'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/mints/{mint_address}:
+    get:
+      tags:
+      - Mints
+      summary: Request mint data
+      operationId: get_mint
+      parameters:
+      - name: mint_address
+        in: path
+        description: Mint address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MintDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MintError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MintError500Error'
+  /v1/oracle-prices:
+    get:
+      tags:
+      - OraclePrices
+      summary: Request all Oracle prices
+      operationId: get_oracle_prices
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OraclePriceDto'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/oracle-prices/{mint_address}:
+    get:
+      tags:
+      - OraclePrices
+      summary: Request Oracle price for mint
+      operationId: get_oracle_price
+      parameters:
+      - name: mint_address
+        in: path
+        description: Mint address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OraclePriceDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OraclePriceError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OraclePriceError500Error'
+  /v1/pools:
+    get:
+      tags:
+      - Pools
+      summary: Request all pools
+      operationId: get_pools
+      parameters:
+      - name: provider
+        in: query
+        required: false
+        schema:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PoolProvider'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PoolDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/pools/{pool_address}:
+    get:
+      tags:
+      - Pools
+      summary: Request pool data
+      operationId: get_pool
+      parameters:
+      - name: pool_address
+        in: path
+        description: Pool address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PoolDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError500Error'
+  /v1/pools/{pool_address}/candles:
+    get:
+      tags:
+      - Pools
+      summary: Request pool candles
+      operationId: get_pool_candles
+      parameters:
+      - name: pool_address
+        in: path
+        description: Pool address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: candles
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: interval
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PoolPriceCandleDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError500Error'
+  /v1/pools/{pool_address}/order-book:
+    get:
+      tags:
+      - Pools
+      summary: Request pool order book
+      operationId: get_pool_order_book
+      parameters:
+      - name: pool_address
+        in: path
+        description: Pool address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: price_step
+        in: query
+        required: true
+        schema:
+          type: number
+          format: double
+      - name: inverted
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OrderBookDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError500Error'
+  /v1/pools/{pool_address}/swaps:
+    get:
+      tags:
+      - Pools
+      summary: Request pool swaps
+      operationId: get_pool_swaps
+      parameters:
+      - name: pool_address
+        in: path
+        description: Pool address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PoolSwapDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError500Error'
+  /v1/pools/{pool_address}/ticks:
+    get:
+      tags:
+      - Pools
+      summary: Request pool ticks
+      operationId: get_pool_ticks
+      parameters:
+      - name: pool_address
+        in: path
+        description: Pool address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PoolTicksDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PoolsError500Error'
+  /v1/quotes/close-spot-position:
+    get:
+      tags:
+      - Quotes
+      summary: Request quote to close spot position
+      operationId: get_close_spot_position_quote
+      parameters:
+      - name: market
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: decrease_percent
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: collateral_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: slippage_tolerance
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_amount
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: position_debt
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CloseSpotPositionQuoteDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/decrease-spot-position:
+    get:
+      tags:
+      - Quotes
+      summary: Request quote to decrease spot position
+      operationId: get_decrease_spot_position_quote
+      parameters:
+      - name: market
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: decrease_amount
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: collateral_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: leverage
+        in: query
+        required: true
+        schema:
+          type: number
+          format: double
+      - name: reduce_only
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: slippage_tolerance
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_amount
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: position_debt
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DecreaseSpotPositionQuoteDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/increase-spot-position:
+    get:
+      tags:
+      - Quotes
+      summary: Request quote to increase spot position
+      operationId: get_increase_spot_position_quote
+      parameters:
+      - name: market
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: increase_amount
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: collateral_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: leverage
+        in: query
+        required: true
+        schema:
+          type: number
+          format: double
+      - name: slippage_tolerance
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_amount
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: position_debt
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/IncreaseSpotPositionQuoteDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/limit-order-by-input:
+    get:
+      tags:
+      - Quotes
+      summary: Request limit order quote by input amount
+      operationId: get_limit_order_quote_by_input
+      parameters:
+      - name: pool
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: amount_in
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: a_to_b
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: tick_index
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LimitOrderQuoteByInputDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/limit-order-by-output:
+    get:
+      tags:
+      - Quotes
+      summary: Request limit order quote by output amount
+      operationId: get_limit_order_quote_by_output
+      parameters:
+      - name: pool
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: amount_out
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: a_to_b
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: tick_index
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LimitOrderQuoteByOutputDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/swap-by-input:
+    get:
+      tags:
+      - Quotes
+      summary: Request swap quote by input amount
+      operationId: get_swap_quote_by_input
+      parameters:
+      - name: pool
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: amount_in
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: a_to_b
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: slippage_tolerance
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SwapQuoteByInputDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/swap-by-output:
+    get:
+      tags:
+      - Quotes
+      summary: Request swap quote by output amount
+      operationId: get_swap_quote_by_output
+      parameters:
+      - name: pool
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: amount_out
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: a_to_b
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: slippage_tolerance
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SwapQuoteByOutputDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/quotes/tradable-amount:
+    get:
+      tags:
+      - Quotes
+      summary: Request tradeable amount
+      operationId: get_tradable_amount
+      parameters:
+      - name: market
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: collateral_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: available_balance
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: leverage
+        in: query
+        required: true
+        schema:
+          type: number
+          format: double
+      - name: position_token
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: position_amount
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/U64Dto'
+      - name: increase
+        in: query
+        required: true
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TradableAmountDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/staking/leaderboard:
+    get:
+      tags:
+      - Leaderboards
+      summary: Request staking leaderboard
+      operationId: get_staking_leaderboard
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StakingLeaderboardPositionDto'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StakingError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StakingError500Error'
+  /v1/staking/treasury:
+    get:
+      tags:
+      - StakingPositions
+      summary: Request treasury data
+      operationId: get_staking_treasury
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TreasuryDto'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/stats/fees:
+    get:
+      tags:
+      - Stats
+      summary: Request historical aggregated data about collected & paid fees
+      operationId: get_fees_stats
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: interval
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeesStatsGroupDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError500Error'
+  /v1/stats/fusion-fees:
+    get:
+      tags:
+      - Stats
+      summary: Request historical aggregated data about Fusion collected & paid fees
+      operationId: get_fusion_fees_stats
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: interval
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FusionFeesStatsGroupDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError500Error'
+  /v1/stats/positions:
+    get:
+      tags:
+      - Stats
+      summary: Request historical aggregated data about LP positions
+      operationId: get_positions_stats
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: _unused
+        in: query
+        description: |-
+          This is a bugfix for Orval code generation.
+          When handling query parameters, Orval generates a function where all variables are checked uniformly:
+          values of type `Date` are converted using `toISOString()`, and everything else is converted using `toString()`.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TunaLpPositionsStats'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/stats/positions/total:
+    get:
+      tags:
+      - Stats
+      summary: Request total number of LP positions
+      operationId: get_positions_total
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: integer
+                    format: int64
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/stats/staking/revenue:
+    get:
+      tags:
+      - Stats
+      summary: Request daily staking revenue stats
+      operationId: get_staking_revenue_stats
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StakingDepositsStatsDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsError500Error'
+  /v1/streams/sse:
+    get:
+      tags:
+      - SSE
+      summary: Subscribe for SSE stream
+      operationId: sse
+      responses:
+        '200':
+          description: Server-Sent Events stream
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/SseResponse'
+        '500':
+          description: Internal error
+  /v1/streams/{stream_id}/subscription:
+    put:
+      tags:
+      - SSE
+      summary: Update SSE stream subscription
+      operationId: update_stream_subscription
+      parameters:
+      - name: stream_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionOptions'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/HttpStatusData'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateStreamSubscriptionError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateStreamSubscriptionError500Error'
+  /v1/users/{user_address}/lending-positions:
+    get:
+      tags:
+      - LendingPositions
+      summary: Request all user lending positions
+      operationId: get_lending_positions
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LendingPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/lending-positions/{lending_position_address}:
+    get:
+      tags:
+      - LendingPositions
+      summary: Request lending position data by position address
+      operationId: get_lending_position
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: lending_position_address
+        in: path
+        description: Lending position address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    oneOf:
+                    - type: 'null'
+                    - $ref: '#/components/schemas/LendingPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/limit-orders:
+    get:
+      tags:
+      - LimitOrders
+      summary: Request all user limit orders
+      operationId: get_limit_orders
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: pool
+        in: query
+        description: List of pool public keys to filter by
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: status
+        in: query
+        description: List of limit order statuses to filter by
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/LimitOrderStatus'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: opened_at_from
+        in: query
+        description: Filter limit orders from timestamp (Unix timestamp format)
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: opened_at_to
+        in: query
+        description: Filter limit orders to timestamp (Unix timestamp format)
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: cursor
+        in: query
+        description: Cursor for pagination (id field)
+        required: false
+        schema:
+          type: string
+      - name: desc
+        in: query
+        description: 'Descending order flag (default: true)'
+        required: false
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        description: 'Limit number of returned limit orders (default: 100, max: 500)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LimitOrderDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/limit-orders/{limit_order_address}:
+    get:
+      tags:
+      - LimitOrders
+      summary: Request limit order data by position address
+      operationId: get_limit_order
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: limit_order_address
+        in: path
+        description: Limit order address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LimitOrderDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLimitOrderError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLimitOrderError500Error'
+  /v1/users/{user_address}/lp-positions-history:
+    get:
+      tags:
+      - LpPositions
+      summary: Request historical LP positions data
+      operationId: get_lp_positions
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: liquidity_pool
+        in: query
+        description: Filter by pool
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: state
+        in: query
+        description: Filter by state
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/TunaPositionDtoState'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: after_position
+        in: query
+        description: Address of the position after which to start fetching results
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        description: 'Limit the number of results returned (default: 1000, max: 1000)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TunaLpPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LpPositionsError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LpPositionsError500Error'
+  /v1/users/{user_address}/lp-positions-history/{position_address}/actions:
+    get:
+      tags:
+      - LpPositions
+      summary: Request LP position actions history
+      operationId: get_lp_position_actions
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: position_address
+        in: path
+        description: LP position address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TunaLpPositionActionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LpPositionsError400Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LpPositionsError500Error'
+  /v1/users/{user_address}/order-history:
+    get:
+      tags:
+      - OrderHistory
+      summary: Request user order history
+      operationId: get_order_history
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: pool
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: order_type
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderHistoryType'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: ui_direction
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderHistoryUIDirection'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: cursor
+        in: query
+        description: |-
+          Cursor is the pagination point to start fetching from.
+
+            - Descending (asc = false): Returns records with ts <= cursor (i.e. earlier or at).
+            - Ascending  (asc = true):  Returns records with ts >= cursor (i.e. later or at).
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: until
+        in: query
+        description: |-
+          "Until" is an optional range limit to trim the results.
+
+            - Descending: Only includes records with ts >= until (i.e. not too old).
+            - Ascending:  Only includes records with ts <= until (i.e. not too new).
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: desc
+        in: query
+        description: |-
+          Desc defines the sort direction of results.
+
+            - If false:  Ascending (oldest → newest).
+            - If true:   Descending (newest → oldest, default).
+        required: false
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        description: 'Limit defines the maximum number of results to return (default: 100, max: 500)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderHistoryEntryDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/spot-positions:
+    get:
+      tags:
+      - SpotPositions
+      summary: Request all user spot positions
+      operationId: get_spot_positions
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TunaSpotPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/spot-positions/{position_address}:
+    get:
+      tags:
+      - SpotPositions
+      summary: Request spot position data by position address
+      operationId: get_spot_position
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: position_address
+        in: path
+        description: Spot position address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TunaSpotPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpotPositionError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpotPositionError500Error'
+  /v1/users/{user_address}/staking-position:
+    get:
+      tags:
+      - StakingPositions
+      summary: Request user staking position
+      operationId: get_user_staking_position
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/StakingPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/staking-position/history:
+    get:
+      tags:
+      - StakingPositions
+      summary: Request user staking position history
+      operationId: get_user_staking_position_history
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StakingPositionActionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/trade-history:
+    get:
+      tags:
+      - TradeHistory
+      summary: Request user trade history
+      operationId: get_trade_history
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: pool
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/TradeHistoryAction'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: ui_direction
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/TradeHistoryUIDirection'
+          uniqueItems: true
+        style: form
+        explode: false
+      - name: cursor
+        in: query
+        description: |-
+          Cursor is the pagination point to start fetching from.
+
+            - Descending (asc = false): Returns records with ts <= cursor (i.e. earlier or at).
+            - Ascending  (asc = true):  Returns records with ts >= cursor (i.e. later or at).
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: until
+        in: query
+        description: |-
+          "Until" is an optional range limit to trim the results.
+
+            - Descending: Only includes records with ts >= until (i.e. not too old).
+            - Ascending:  Only includes records with ts <= until (i.e. not too new).
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: desc
+        in: query
+        description: |-
+          Desc defines the sort direction of results.
+
+            - If false:  Ascending (oldest → newest).
+            - If true:   Descending (newest → oldest, default).
+        required: false
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        description: 'Limit defines the maximum number of results to return (default: 100, max: 500)'
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TradeHistoryEntryDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/tuna-positions:
+    get:
+      tags:
+      - LpPositions
+      summary: Request all user LP positions
+      operationId: get_tuna_positions
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TunaPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/users/{user_address}/tuna-positions/{position_address}:
+    get:
+      tags:
+      - LpPositions
+      summary: Request LP position data by position address
+      operationId: get_tuna_position
+      parameters:
+      - name: user_address
+        in: path
+        description: Authority address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: position_address
+        in: path
+        description: LP position address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    oneOf:
+                    - type: 'null'
+                    - $ref: '#/components/schemas/TunaPositionDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/vaults:
+    get:
+      tags:
+      - Vaults
+      summary: Request all vaults data
+      operationId: get_vaults
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VaultDto'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorCodeErrorBody'
+  /v1/vaults/{vault_address}:
+    get:
+      tags:
+      - Vaults
+      summary: Request vault data
+      operationId: get_vault
+      parameters:
+      - name: vault_address
+        in: path
+        description: Vault address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VaultDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError500Error'
+  /v1/vaults/{vault_address}/history:
+    get:
+      tags:
+      - Vaults
+      summary: Request vault daily stats
+      operationId: get_vault_history
+      parameters:
+      - name: vault_address
+        in: path
+        description: Vault address (base58)
+        required: true
+        schema:
+          $ref: '#/components/schemas/PubkeyDto'
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VaultStatsDto'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError400Error'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError404Error'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorCodeErrorBody'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultError500Error'
+components:
+  schemas:
+    BadRequestErrorCodeErrorBody:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid_path
+          - invalid_query
+          - invalid_body
+    CloseSpotPositionQuoteDto:
+      type: object
+      required:
+      - decrease_percent
+      - required_swap_amount
+      - estimated_withdrawn_collateral
+      - price_impact
+      properties:
+        decrease_percent:
+          type: number
+          format: double
+          description: Confirmed position decrease percentage (100% = 1.0)
+        estimated_withdrawn_collateral:
+          $ref: '#/components/schemas/U64Dto'
+          description: Estimated amount of the withdrawn collateral
+        price_impact:
+          type: number
+          format: double
+          description: Price impact in percents (100% = 1.0)
+        required_swap_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: |-
+            The maximum acceptable swap input amount for position decrease according to the provided slippage
+                 * (if collateral_token == position_token) OR the minimum swap output amount (if collateral_token != position_token).
+    DecreaseSpotPositionQuoteDto:
+      type: object
+      required:
+      - decrease_percent
+      - required_swap_amount
+      - estimated_amount
+      - estimated_withdrawn_collateral
+      - price_impact
+      - liquidation_price
+      properties:
+        decrease_percent:
+          type: number
+          format: double
+          description: Position decrease percentage
+        estimated_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Estimated total amount of the adjusted position
+        estimated_withdrawn_collateral:
+          $ref: '#/components/schemas/U64Dto'
+          description: Estimated amount of the withdrawn collateral
+        liquidation_price:
+          type: number
+          format: double
+          description: Liquidation price
+        price_impact:
+          type: number
+          format: double
+          description: Price impact in percents (100% = 1.0)
+        required_swap_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: |-
+            The maximum acceptable swap input amount for position decrease according to the provided slippage
+                 * (if collateral_token == position_token) OR the minimum swap output amount (if collateral_token != position_token).
+    FeeAmountWithUsd:
+      type: object
+      required:
+      - amount
+      - usd
+      properties:
+        amount:
+          $ref: '#/components/schemas/I64Dto'
+        usd:
+          type: number
+          format: double
+    FeesStatsGroupDto:
+      type: object
+      required:
+      - time
+      - add_liquidity_fees
+      - limit_order_fees
+      - yield_compounding_fees
+      - liquidation_fees
+      - rebalance_fees
+      - total_liquidations_network_fees
+      - total_rebalance_network_fees
+      - total_limit_orders_network_fees
+      - total_yield_compounding_network_fees
+      - failed_network_fees
+      - processed_network_fees
+      - total_collected_fees
+      - total_fusion_fees
+      - total_network_fees
+      - jito_liquidation_fees
+      - jito_rebalance_fees
+      - jito_limit_order_fees
+      - jito_yield_compounding_fees
+      - running_add_liquidity_fees
+      - running_limit_order_fees
+      - running_yield_compounding_fees
+      - running_liquidation_fees
+      - running_rebalance_fees
+      - running_total_liquidations_network_fees
+      - running_total_limit_orders_network_fees
+      - running_total_yield_compounding_network_fees
+      - running_failed_network_fees
+      - running_processed_network_fees
+      - running_jito_liquidation_fees
+      - running_jito_rebalance_fees
+      - running_jito_limit_order_fees
+      - running_jito_yield_compounding_fees
+      - running_total_collected_fees
+      - running_total_fusion_fees
+      - running_total_network_fees
+      properties:
+        add_liquidity_fees:
+          type: number
+          format: double
+        failed_network_fees:
+          type: number
+          format: double
+        jito_limit_order_fees:
+          type: number
+          format: double
+        jito_liquidation_fees:
+          type: number
+          format: double
+        jito_rebalance_fees:
+          type: number
+          format: double
+        jito_yield_compounding_fees:
+          type: number
+          format: double
+        limit_order_fees:
+          type: number
+          format: double
+        liquidation_fees:
+          type: number
+          format: double
+        processed_network_fees:
+          type: number
+          format: double
+        rebalance_fees:
+          type: number
+          format: double
+        running_add_liquidity_fees:
+          type: number
+          format: double
+        running_failed_network_fees:
+          type: number
+          format: double
+        running_jito_limit_order_fees:
+          type: number
+          format: double
+        running_jito_liquidation_fees:
+          type: number
+          format: double
+        running_jito_rebalance_fees:
+          type: number
+          format: double
+        running_jito_yield_compounding_fees:
+          type: number
+          format: double
+        running_limit_order_fees:
+          type: number
+          format: double
+        running_liquidation_fees:
+          type: number
+          format: double
+        running_processed_network_fees:
+          type: number
+          format: double
+        running_rebalance_fees:
+          type: number
+          format: double
+        running_total_collected_fees:
+          type: number
+          format: double
+        running_total_fusion_fees:
+          type: number
+          format: double
+        running_total_limit_orders_network_fees:
+          type: number
+          format: double
+        running_total_liquidations_network_fees:
+          type: number
+          format: double
+        running_total_network_fees:
+          type: number
+          format: double
+        running_total_yield_compounding_network_fees:
+          type: number
+          format: double
+        running_yield_compounding_fees:
+          type: number
+          format: double
+        time:
+          type: string
+          format: date-time
+        total_collected_fees:
+          type: number
+          format: double
+        total_fusion_fees:
+          type: number
+          format: double
+        total_limit_orders_network_fees:
+          type: number
+          format: double
+        total_liquidations_network_fees:
+          type: number
+          format: double
+        total_network_fees:
+          type: number
+          format: double
+        total_rebalance_network_fees:
+          type: number
+          format: double
+        total_yield_compounding_network_fees:
+          type: number
+          format: double
+        yield_compounding_fees:
+          type: number
+          format: double
+    FieldError:
+      type: object
+      required:
+      - field
+      - message
+      properties:
+        field:
+          type: string
+          description: Field name in request.
+        message:
+          type: string
+          description: Validation error message.
+    FusionFeesStatsGroupDto:
+      type: object
+      required:
+      - time
+      - pool
+      - total_collected_fees
+      - running_total_collected_fees
+      properties:
+        pool:
+          $ref: '#/components/schemas/PubkeyDto'
+        running_total_collected_fees:
+          type: number
+          format: double
+        time:
+          type: string
+          format: date-time
+        total_collected_fees:
+          type: number
+          format: double
+    GetLimitOrderError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    GetLimitOrderError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    HttpStatusData:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+    I128Dto:
+      type: string
+      format: int128
+      description: Signed 128-bit integer encoded as a decimal string.
+      example: '-1'
+    I64Dto:
+      type: string
+      format: int64
+      description: Signed 64-bit integer encoded as a decimal string.
+      example: '-1'
+    IncreaseSpotPositionQuoteDto:
+      type: object
+      required:
+      - collateral_amount
+      - borrow_amount
+      - estimated_amount
+      - swap_input_amount
+      - min_swap_output_amount
+      - protocol_fee_a
+      - protocol_fee_b
+      - price_impact
+      - liquidation_price
+      properties:
+        borrow_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Required amount to borrow
+        collateral_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Required collateral amount
+        estimated_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Estimated position size in the position token.
+        liquidation_price:
+          type: number
+          format: double
+          description: Liquidation price
+        min_swap_output_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Minimum swap output amount according to the provided slippage.
+        price_impact:
+          type: number
+          format: double
+          description: Price impact in percents
+        protocol_fee_a:
+          $ref: '#/components/schemas/U64Dto'
+          description: Protocol fee in token A
+        protocol_fee_b:
+          $ref: '#/components/schemas/U64Dto'
+          description: Protocol fee in token B
+        swap_input_amount:
+          $ref: '#/components/schemas/U64Dto'
+          description: Swap input amount.
+    InternalErrorCodeErrorBody:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    LeaderboardError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    LeaderboardError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/LeaderboardError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/LeaderboardError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    LeaderboardError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    LeaderboardItemDto:
+      type: object
+      required:
+      - authority
+      - rank
+      - lp_positions_count
+      - lp_base_value_usd
+      - lp_period_pnl_usd
+      - lp_period_pnl_percent
+      - spot_positions_count
+      - spot_base_value_usd
+      - spot_period_pnl_usd
+      - spot_period_pnl_percent
+      - total_period_pnl_usd
+      - total_period_pnl_percent
+      properties:
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        lp_base_value_usd:
+          type: number
+          format: double
+        lp_period_pnl_percent:
+          type: number
+          format: double
+        lp_period_pnl_usd:
+          type: number
+          format: double
+        lp_positions_count:
+          type: integer
+          minimum: 0
+        rank:
+          type: integer
+          minimum: 0
+        spot_base_value_usd:
+          type: number
+          format: double
+        spot_period_pnl_percent:
+          type: number
+          format: double
+        spot_period_pnl_usd:
+          type: number
+          format: double
+        spot_positions_count:
+          type: integer
+          minimum: 0
+        total_period_pnl_percent:
+          type: number
+          format: double
+        total_period_pnl_usd:
+          type: number
+          format: double
+    LeaderboardPeriod:
+      type: string
+      enum:
+      - week
+    LeaderboardSortBy:
+      type: string
+      enum:
+      - profit
+      - percent
+    LendingPositionDto:
+      type: object
+      required:
+      - address
+      - authority
+      - shares
+      - funds
+      - earned
+      - mint
+      - vault
+      - updated_at_slot
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        earned:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        funds:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        shares:
+          $ref: '#/components/schemas/U64Dto'
+        updated_at_slot:
+          $ref: '#/components/schemas/U64Dto'
+        vault:
+          $ref: '#/components/schemas/PubkeyDto'
+    LimitOrderDto:
+      type: object
+      required:
+      - id
+      - address
+      - order_mint
+      - authority
+      - pool
+      - state
+      - fill_ratio
+      - a_to_b
+      - tick_index
+      - open_tx_signature
+      - amount_in
+      - amount_out
+      - opened_at
+      properties:
+        a_to_b:
+          type: boolean
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        amount_in:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        amount_out:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        close_tx_signature:
+          type:
+          - string
+          - 'null'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        fill_ratio:
+          type: number
+          format: double
+        id:
+          type: string
+        open_tx_signature:
+          type: string
+        opened_at:
+          type: string
+          format: date-time
+        order_mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        state:
+          $ref: '#/components/schemas/LimitOrderStatus'
+        tick_index:
+          type: integer
+          format: int32
+    LimitOrderQuoteByInputDto:
+      type: object
+      required:
+      - amount_out
+      properties:
+        amount_out:
+          $ref: '#/components/schemas/U64Dto'
+    LimitOrderQuoteByOutputDto:
+      type: object
+      required:
+      - amount_in
+      properties:
+        amount_in:
+          $ref: '#/components/schemas/U64Dto'
+    LimitOrderStatus:
+      type: string
+      enum:
+      - open
+      - partially_filled
+      - filled
+      - complete
+      - cancelled
+    LpPositionsError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    LpPositionsError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/LpPositionsError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/LpPositionsError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    LpPositionsError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    MarketDto:
+      type: object
+      required:
+      - address
+      - address_lookup_table
+      - max_leverage
+      - max_swap_slippage
+      - protocol_fee
+      - protocol_fee_on_collateral
+      - liquidation_fee
+      - liquidation_threshold
+      - oracle_price_deviation_threshold
+      - rebalance_protocol_fee
+      - borrowed_funds_a
+      - borrowed_funds_b
+      - borrow_limit_a
+      - borrow_limit_b
+      - max_spot_position_size_a
+      - max_spot_position_size_b
+      - pool
+      - disabled
+      - created_at
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        address_lookup_table:
+          $ref: '#/components/schemas/PubkeyDto'
+        borrow_limit_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        borrow_limit_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        borrowed_funds_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        borrowed_funds_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        created_at:
+          type: string
+          format: date-time
+        disabled:
+          type: boolean
+        liquidation_fee:
+          type: integer
+          format: int32
+          minimum: 0
+        liquidation_threshold:
+          type: integer
+          format: int32
+          minimum: 0
+        max_leverage:
+          type: integer
+          format: int32
+          minimum: 0
+        max_spot_position_size_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        max_spot_position_size_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        max_swap_slippage:
+          type: integer
+          format: int32
+          minimum: 0
+        oracle_price_deviation_threshold:
+          type: integer
+          format: int32
+          minimum: 0
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        protocol_fee:
+          type: integer
+          format: int32
+          minimum: 0
+        protocol_fee_on_collateral:
+          type: integer
+          format: int32
+          minimum: 0
+        rebalance_protocol_fee:
+          type: integer
+          format: int32
+          minimum: 0
+    MarketError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    MarketError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    MintDto:
+      type: object
+      required:
+      - address
+      - symbol
+      - name
+      - logo
+      - decimals
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        decimals:
+          type: integer
+          format: int32
+        logo:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+    MintError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    MintError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    NotificationAction:
+      type: string
+      enum:
+      - create
+      - update
+    NotificationEntity:
+      type: string
+      enum:
+      - initial_message
+      - pool_swap
+      - order_book
+      - oracle_price
+      - market
+      - tuna_position
+      - tuna_spot_position
+      - staking_position
+      - lending_position
+      - fusion_limit_order
+      - trade_history_entry
+      - order_history_entry
+      - state_snapshot
+    OraclePriceDto:
+      type: object
+      required:
+      - mint
+      - price
+      - time
+      - decimals
+      properties:
+        decimals:
+          type: integer
+          format: int32
+        mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        price:
+          $ref: '#/components/schemas/U64Dto'
+        time:
+          type: string
+          format: date-time
+    OraclePriceError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    OraclePriceError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    OrderBookDto:
+      type: object
+      required:
+      - pool_address
+      - entries
+      - pool_price
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderBookEntryDto'
+        pool_address:
+          $ref: '#/components/schemas/PubkeyDto'
+        pool_price:
+          type: number
+          format: double
+    OrderBookEntryDto:
+      type: object
+      required:
+      - concentrated_amount
+      - concentrated_amount_quote
+      - concentrated_total
+      - concentrated_total_quote
+      - limit_amount
+      - limit_amount_quote
+      - limit_total
+      - limit_total_quote
+      - price
+      - ask_side
+      properties:
+        ask_side:
+          type: boolean
+        concentrated_amount:
+          $ref: '#/components/schemas/U64Dto'
+        concentrated_amount_quote:
+          $ref: '#/components/schemas/U64Dto'
+        concentrated_total:
+          $ref: '#/components/schemas/U64Dto'
+        concentrated_total_quote:
+          $ref: '#/components/schemas/U64Dto'
+        limit_amount:
+          $ref: '#/components/schemas/U64Dto'
+        limit_amount_quote:
+          $ref: '#/components/schemas/U64Dto'
+        limit_total:
+          $ref: '#/components/schemas/U64Dto'
+        limit_total_quote:
+          $ref: '#/components/schemas/U64Dto'
+        price:
+          type: number
+          format: double
+    OrderBookWrapper:
+      allOf:
+      - $ref: '#/components/schemas/OrderBookDto'
+    OrderHistoryEntryDto:
+      type: object
+      required:
+      - id
+      - ts
+      - slot
+      - pool
+      - authority
+      - order_type
+      - is_reduce_only
+      - a_to_b
+      - ui_direction
+      - status
+      - base_token
+      - quote_token
+      - position_address
+      properties:
+        a_to_b:
+          type: boolean
+          description: |-
+            Mints (Tokens) Pair direction in pool
+            When TRUE  - Base token is Mint A, Quote token is Mint B
+            WHEN FALSE - Base token is Mint B, Quote token is MInt A
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+          description: Owner (account/wallet) of this history entry
+        base_token:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        base_token_consumed_amount:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TokenAmountWithUsd'
+            description: Filled only for limit orders (consumed_amount_in)
+        id:
+          type: string
+          format: uuid
+        is_reduce_only:
+          type: boolean
+        ix_index:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: |-
+            Filled for swaps (spot)
+            Flatten transaction instruction index
+        order_type:
+          $ref: '#/components/schemas/OrderHistoryType'
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        position_address:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+            description: Filled for both limit orders and margin positions
+        quote_token:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        quote_token_filled_amount:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TokenAmountWithUsd'
+            description: Filled only for limit orders (filled_amount_out)
+        slot:
+          $ref: '#/components/schemas/U64Dto'
+          description: Block's slot this entry was created from
+        status:
+          $ref: '#/components/schemas/OrderHistoryStatus'
+        ts:
+          type: string
+          format: date-time
+          description: Block time of slot this entry was create from
+        tx_signature:
+          type:
+          - string
+          - 'null'
+          description: Filled for swaps (spot) and margin positions
+        ui_direction:
+          $ref: '#/components/schemas/OrderHistoryUIDirection'
+        ui_execution_price:
+          type:
+          - number
+          - 'null'
+          format: double
+          description: |-
+            A decimal price based on the action.
+            For market (swaps + margin) orders, displays average execution price for the order excluding the fee
+        ui_price:
+          type:
+          - number
+          - 'null'
+          format: double
+          description: |-
+            A decimal price based on the action.
+            Only for limit orders & trigger actions.
+
+            * For limit order fills - price derived from order tick_index
+            * For take profit / stop loss / liquidation - trigger price
+    OrderHistoryStatus:
+      type: string
+      description: |-
+        Swaps && Spot Positions (Margin) can be only only in these statuses:
+         * filled when is_tx_failed = FALSE
+         * rejected when is_tx_failed = TRUE
+      enum:
+      - open
+      - partially_filled
+      - filled
+      - cancelled
+      - claimed
+      - rejected
+    OrderHistoryType:
+      type: string
+      enum:
+      - market
+      - limit
+      - take_profit_market
+      - stop_loss_market
+      - liquidation_market
+    OrderHistoryUIDirection:
+      type: string
+      enum:
+      - buy
+      - sell
+      - long
+      - short
+    PaginationMeta:
+      type: object
+      required:
+      - total
+      properties:
+        total:
+          type: integer
+          format: int64
+    PoolDto:
+      type: object
+      required:
+      - address
+      - provider
+      - mint_a
+      - mint_b
+      - token_a_vault
+      - token_b_vault
+      - tick_spacing
+      - fee_rate
+      - protocol_fee_rate
+      - liquidity
+      - sqrt_price
+      - price
+      - tick_current_index
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        fee_rate:
+          type: integer
+          format: int32
+          minimum: 0
+        liquidity:
+          $ref: '#/components/schemas/U128Dto'
+        mint_a:
+          $ref: '#/components/schemas/MintDto'
+        mint_b:
+          $ref: '#/components/schemas/MintDto'
+        olp_fee_rate:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        price:
+          type: number
+          format: double
+        protocol_fee_rate:
+          type: integer
+          format: int32
+          minimum: 0
+        provider:
+          $ref: '#/components/schemas/PoolProvider'
+        sqrt_price:
+          $ref: '#/components/schemas/U128Dto'
+        stats:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PoolStatsDto'
+        tick_current_index:
+          type: integer
+          format: int32
+        tick_spacing:
+          type: integer
+          format: int32
+          minimum: 0
+        token_a_vault:
+          $ref: '#/components/schemas/PubkeyDto'
+        token_b_vault:
+          $ref: '#/components/schemas/PubkeyDto'
+    PoolPriceCandleDto:
+      type: object
+      required:
+      - time
+      - high
+      - low
+      - open
+      - close
+      - volume
+      properties:
+        close:
+          type: number
+          format: double
+        high:
+          type: number
+          format: double
+        low:
+          type: number
+          format: double
+        open:
+          type: number
+          format: double
+        time:
+          type: integer
+          format: int32
+        volume:
+          type: number
+          format: double
+    PoolProvider:
+      type: string
+      enum:
+      - orca
+      - fusion
+    PoolStatsDto:
+      type: object
+      required:
+      - tvl_usd
+      - groups
+      properties:
+        groups:
+          $ref: '#/components/schemas/PoolStatsGroupDto'
+        tvl_usd:
+          type: number
+          format: double
+    PoolStatsGroupDto:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/PoolStatsGroupEntryDto'
+      propertyNames:
+        type: string
+    PoolStatsGroupEntryDto:
+      type: object
+      required:
+      - volume_usd
+      - fees_usd
+      - price_change
+      properties:
+        fees_usd:
+          type: number
+          format: double
+        price_change:
+          type: number
+          format: double
+        volume_usd:
+          type: number
+          format: double
+    PoolSubscription:
+      type: object
+      required:
+      - address
+      - topics
+      properties:
+        address:
+          type: string
+        is_inverted:
+          type:
+          - boolean
+          - 'null'
+        order_book_price_step:
+          type:
+          - number
+          - 'null'
+          format: double
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/PoolSubscriptionTopic'
+    PoolSubscriptionTopic:
+      type: string
+      enum:
+      - pool_swaps
+      - order_book
+      - pool_prices
+    PoolSwapDto:
+      type: object
+      required:
+      - id
+      - amount_in
+      - amount_out
+      - amount_usd
+      - a_to_b
+      - pool
+      - time
+      - tx_signature
+      properties:
+        a_to_b:
+          type: boolean
+        amount_in:
+          $ref: '#/components/schemas/U64Dto'
+        amount_out:
+          $ref: '#/components/schemas/U64Dto'
+        amount_usd:
+          type: number
+          format: double
+        id:
+          type: string
+        pool:
+          $ref: '#/components/schemas/PubkeyDto'
+        time:
+          type: string
+          format: date-time
+        tx_signature:
+          type: string
+    PoolTicksDto:
+      type: object
+      required:
+      - tick_spacing
+      - ticks
+      properties:
+        tick_spacing:
+          type: integer
+          format: int32
+          minimum: 0
+        ticks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TickDto'
+    PoolsError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    PoolsError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/PoolsError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/PoolsError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    PoolsError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    PoolsError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    PubkeyDto:
+      type: string
+      format: pubkey
+      description: |-
+        Pubkey represented as base58 string in JSON and OpenAPI.
+
+        - JSON: `"11111111111111111111111111111111"`
+        - OpenAPI: `type: string`, pattern for base58, optional format
+      example: '11111111111111111111111111111111'
+      pattern: ^[1-9A-HJ-NP-Za-km-z]+$
+    Snapshot:
+      type: object
+      required:
+      - slot
+      - block_time
+      properties:
+        block_time:
+          type: string
+          format: date-time
+        fusion_limit_orders:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/LimitOrderDto'
+        markets:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/MarketDto'
+        oracle_prices:
+          type:
+          - object
+          - 'null'
+          additionalProperties:
+            type: string
+          propertyNames:
+            type: string
+        order_books:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/OrderBookWrapper'
+        slot:
+          type: integer
+          format: int64
+          minimum: 0
+        tuna_lp_positions:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/TunaPositionDto'
+        tuna_spot_positions:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/TunaSpotPositionDto'
+    SnapshotContainer:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          type: string
+        data:
+          $ref: '#/components/schemas/Snapshot'
+        entity:
+          type: string
+        id:
+          type: string
+    SpotPositionError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    SpotPositionError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    SseResponse:
+      oneOf:
+      - $ref: '#/components/schemas/SseResponseInitialMessage'
+      - $ref: '#/components/schemas/SseResponsePoolSwap'
+      - $ref: '#/components/schemas/SseResponseStakingPosition'
+      - $ref: '#/components/schemas/SseResponseLendingPosition'
+      - $ref: '#/components/schemas/SseResponseTradeHistoryEntry'
+      - $ref: '#/components/schemas/SseResponseOrderHistoryEntry'
+      - $ref: '#/components/schemas/SseResponseSnapshot'
+      discriminator:
+        propertyName: entity
+        mapping:
+          initial_message: '#/components/schemas/SseResponseInitialMessage'
+          lending_position: '#/components/schemas/SseResponseLendingPosition'
+          order_history_entry: '#/components/schemas/SseResponseOrderHistoryEntry'
+          pool_swap: '#/components/schemas/SseResponsePoolSwap'
+          staking_position: '#/components/schemas/SseResponseStakingPosition'
+          state_snapshot: '#/components/schemas/SseResponseSnapshot'
+          trade_history_entry: '#/components/schemas/SseResponseTradeHistoryEntry'
+    SseResponseInitialMessage:
+      allOf:
+      - $ref: '#/components/schemas/StreamInitalMessage'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - initial_message
+    SseResponseLendingPosition:
+      allOf:
+      - $ref: '#/components/schemas/SseResponseLendingPositionPayload'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - lending_position
+    SseResponseLendingPositionPayload:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/NotificationAction'
+        authority:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+        data:
+          $ref: '#/components/schemas/LendingPositionDto'
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        id:
+          type: string
+    SseResponseOrderHistoryEntry:
+      allOf:
+      - $ref: '#/components/schemas/SseResponseOrderHistoryEntryPayload'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - order_history_entry
+    SseResponseOrderHistoryEntryPayload:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/NotificationAction'
+        authority:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+        data:
+          $ref: '#/components/schemas/OrderHistoryEntryDto'
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        id:
+          type: string
+    SseResponsePoolSwap:
+      allOf:
+      - $ref: '#/components/schemas/SseResponsePoolSwapPayload'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - pool_swap
+    SseResponsePoolSwapPayload:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/NotificationAction'
+        authority:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+        data:
+          $ref: '#/components/schemas/PoolSwapDto'
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        id:
+          type: string
+    SseResponseSnapshot:
+      allOf:
+      - $ref: '#/components/schemas/SnapshotContainer'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - state_snapshot
+    SseResponseStakingPosition:
+      allOf:
+      - $ref: '#/components/schemas/SseResponseStakingPositionPayload'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - staking_position
+    SseResponseStakingPositionPayload:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/NotificationAction'
+        authority:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+        data:
+          $ref: '#/components/schemas/StakingPositionDto'
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        id:
+          type: string
+    SseResponseTradeHistoryEntry:
+      allOf:
+      - $ref: '#/components/schemas/SseResponseTradeHistoryEntryPayload'
+      - type: object
+        required:
+        - entity
+        properties:
+          entity:
+            type: string
+            enum:
+            - trade_history_entry
+    SseResponseTradeHistoryEntryPayload:
+      type: object
+      required:
+      - entity
+      - action
+      - id
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/NotificationAction'
+        authority:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+        data:
+          $ref: '#/components/schemas/TradeHistoryEntryDto'
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        id:
+          type: string
+    StakingDepositsStatsDto:
+      type: object
+      required:
+      - time
+      - total_deposits_usd
+      - total_deposits_sol
+      - running_total_deposits_usd
+      - running_total_deposits_sol
+      properties:
+        running_total_deposits_sol:
+          $ref: '#/components/schemas/U64Dto'
+        running_total_deposits_usd:
+          type: number
+          format: double
+        time:
+          type: string
+          format: date-time
+        total_deposits_sol:
+          $ref: '#/components/schemas/U64Dto'
+        total_deposits_usd:
+          type: number
+          format: double
+    StakingError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    StakingError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/StakingError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/StakingError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    StakingError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    StakingLeaderboardPositionDto:
+      type: object
+      required:
+      - rank
+      - address
+      - owner
+      - staked
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        owner:
+          $ref: '#/components/schemas/PubkeyDto'
+        rank:
+          type: integer
+          format: int32
+          minimum: 0
+        staked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+    StakingPositionActionDto:
+      type: object
+      required:
+      - position
+      - action
+      - amount
+      - time
+      - tx_signature
+      properties:
+        action:
+          $ref: '#/components/schemas/StakingPositionActionType'
+        amount:
+          $ref: '#/components/schemas/U64Dto'
+        position:
+          $ref: '#/components/schemas/PubkeyDto'
+        time:
+          type: string
+          format: date-time
+        tx_signature:
+          type: string
+    StakingPositionActionType:
+      type: string
+      enum:
+      - stake
+      - unstake
+      - withdraw
+      - claim_rewards
+      - compound_rewards
+    StakingPositionDto:
+      type: object
+      required:
+      - address
+      - owner
+      - staked
+      - unclaimed_reward
+      - claimed_reward
+      - unstaked
+      - vesting
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        claimed_reward:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        last_unstaked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        owner:
+          $ref: '#/components/schemas/PubkeyDto'
+        rank:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          minimum: 0
+        staked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        unclaimed_reward:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        unstaked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        vesting:
+          $ref: '#/components/schemas/VestingDto'
+        withdraw_available_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    StatsError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    StatsError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/StatsError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/StatsError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    StatsError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    StreamInitalMessage:
+      type: object
+      description: First message sent to the client containing stream id for subscription updates
+      required:
+      - entity
+      - stream_id
+      properties:
+        entity:
+          $ref: '#/components/schemas/NotificationEntity'
+        stream_id:
+          type: string
+          format: uuid
+    SubscriptionOptions:
+      type: object
+      properties:
+        markets:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+        mints:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+        pools:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/PoolSubscription'
+        wallet:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/WalletSubscription'
+    SwapQuoteByInputDto:
+      type: object
+      required:
+      - estimated_amount_out
+      - min_amount_out
+      - fee_amount
+      - fee_usd
+      - price_impact
+      properties:
+        estimated_amount_out:
+          $ref: '#/components/schemas/U64Dto'
+        fee_amount:
+          $ref: '#/components/schemas/U64Dto'
+        fee_usd:
+          type: number
+          format: double
+        min_amount_out:
+          $ref: '#/components/schemas/U64Dto'
+        price_impact:
+          type: number
+          format: double
+          description: Price impact in percents
+    SwapQuoteByOutputDto:
+      type: object
+      required:
+      - estimated_amount_in
+      - max_amount_in
+      - fee_amount
+      - fee_usd
+      - price_impact
+      properties:
+        estimated_amount_in:
+          $ref: '#/components/schemas/U64Dto'
+        fee_amount:
+          $ref: '#/components/schemas/U64Dto'
+        fee_usd:
+          type: number
+          format: double
+        max_amount_in:
+          $ref: '#/components/schemas/U64Dto'
+        price_impact:
+          type: number
+          format: double
+          description: Price impact in percents
+    TickDto:
+      type: object
+      required:
+      - index
+      - liquidity
+      properties:
+        index:
+          type: integer
+          format: int32
+        liquidity:
+          $ref: '#/components/schemas/I128Dto'
+    TokenAmountWithUsd:
+      type: object
+      required:
+      - amount
+      - usd
+      properties:
+        amount:
+          $ref: '#/components/schemas/U64Dto'
+        usd:
+          type: number
+          format: double
+    TradableAmountDto:
+      type: object
+      required:
+      - amount
+      - usd
+      properties:
+        amount:
+          $ref: '#/components/schemas/U64Dto'
+        usd:
+          type: number
+          format: double
+    TradeHistoryAction:
+      type: string
+      enum:
+      - swap
+      - limit_order_fill
+      - position_increase
+      - position_decrease
+      - take_profit
+      - stop_loss
+      - liquidation
+    TradeHistoryEntryDto:
+      type: object
+      required:
+      - id
+      - ts
+      - slot
+      - pool
+      - authority
+      - a_to_b
+      - action
+      - ui_direction
+      - ui_price
+      - base_token
+      - quote_token
+      - fee
+      - position_address
+      properties:
+        a_to_b:
+          type: boolean
+          description: |-
+            Mints (Tokens) Pair direction in pool
+            When TRUE  - Base token is Mint A, Quote token is Mint B
+            WHEN FALSE - Base token is Mint B, Quote token is MInt A
+        action:
+          $ref: '#/components/schemas/TradeHistoryAction'
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+          description: Owner (account/wallet) of this history entry
+        base_token:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        fee:
+          $ref: '#/components/schemas/FeeAmountWithUsd'
+          description: |-
+            Positive for taker trades (swaps + spot) and negative for maker trades (limit orders)
+            Measured in quote tokens for limit orders
+        id:
+          type: string
+          format: uuid
+        ix_index:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: |-
+            Filled for swaps (spot)
+            Flatten transaction instruction index
+        pnl:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TradeHistoryEntryPnlUsd'
+            description: |-
+              Only for margin positions,
+              will be calculated based on the price of collateral when opening a position
+              and the position value on decrease/close.
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        position_address:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PubkeyDto'
+            description: Filled for both limit orders and margin positions
+        quote_token:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        slot:
+          $ref: '#/components/schemas/U64Dto'
+          description: Block's slot this entry was created from
+        ts:
+          type: string
+          format: date-time
+        tx_signature:
+          type:
+          - string
+          - 'null'
+          description: Filled for swaps (spot) and margin positions
+        ui_direction:
+          $ref: '#/components/schemas/TradeHistoryUIDirection'
+        ui_price:
+          type: number
+          format: double
+          description: |-
+            A decimal price based on the action.
+
+            * For spot and margin positions - average execution price excluding the fee.
+            * For limit order fills - price derived from order tick_index.
+    TradeHistoryEntryPnlUsd:
+      type: object
+      required:
+      - usd
+      - bps
+      properties:
+        bps:
+          type: integer
+          format: int32
+        usd:
+          type: number
+          format: double
+    TradeHistoryUIDirection:
+      type: string
+      enum:
+      - buy
+      - sell
+      - open_long
+      - close_long
+      - open_short
+      - close_short
+    TreasuryDto:
+      type: object
+      required:
+      - address
+      - staked_token_mint
+      - reward_token_mint
+      - apy
+      - unique_stakers
+      - total_staked
+      - total_reward
+      - unstake_cooldown_seconds
+      - is_staking_enabled
+      - is_unstaking_enabled
+      - is_withdraw_enabled
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        apy:
+          type: number
+          format: double
+        is_staking_enabled:
+          type: boolean
+        is_unstaking_enabled:
+          type: boolean
+        is_withdraw_enabled:
+          type: boolean
+        reward_token_mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        staked_token_mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        total_reward:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        total_staked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        unique_stakers:
+          type: integer
+          format: int32
+          minimum: 0
+        unstake_cooldown_seconds:
+          type: integer
+          format: int32
+          description: The minimum required interval in seconds between the last staking and a possible withdrawal.
+          minimum: 0
+    TunaLpPositionActionComposite:
+      type: object
+      properties:
+        closed_pnl_usd:
+          type:
+          - number
+          - 'null'
+          format: double
+        collected_fees:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        from_lending:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        from_owner:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        from_parameters:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionParameters'
+        from_position:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionValue'
+        parameters:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionParameters'
+        position:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionValue'
+        prices:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTokenPrices'
+        protocol_fees:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        swaps:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionInnerSwaps'
+        to_lending:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        to_owner:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTransfer'
+        to_parameters:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionParameters'
+        to_position:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionValue'
+        trigger_order:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionTriggerOrder'
+        withdraw_percent:
+          type:
+          - number
+          - 'null'
+          format: double
+    TunaLpPositionActionDto:
+      type: object
+      required:
+      - action
+      - tx_signature
+      - tx_timestamp
+      - data
+      properties:
+        action:
+          $ref: '#/components/schemas/TunaLpPositionsActionType'
+        data:
+          $ref: '#/components/schemas/TunaLpPositionActionComposite'
+        tx_signature:
+          type: string
+        tx_timestamp:
+          type: string
+          format: date-time
+    TunaLpPositionAutoCompound:
+      type: string
+      enum:
+      - no_auto_compound
+      - auto_compound
+      - auto_compound_with_leverage
+    TunaLpPositionAutoCompounding:
+      type: string
+      enum:
+      - with_leverage
+      - without_leverage
+    TunaLpPositionDto:
+      type: object
+      required:
+      - position_address
+      - authority
+      - pool
+      - state
+      - lower_price
+      - upper_price
+      - market_maker
+      - opened_at
+      - updated_at
+      - total_value_usd
+      - leverage
+      - initial_leverage
+      - total_deposit_usd
+      - total_withdrawn_usd
+      - fees_sum_usd
+      - closed_pnl_sum_usd
+      - entry_price
+      properties:
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        closed_pnl_sum_usd:
+          type: number
+          format: double
+        entry_price:
+          type: number
+          format: double
+        exit_price:
+          type:
+          - number
+          - 'null'
+          format: double
+        fees_sum_usd:
+          type: number
+          format: double
+        initial_leverage:
+          type: number
+          format: double
+        leverage:
+          type: number
+          format: double
+        lower_limit_order:
+          type:
+          - number
+          - 'null'
+          format: double
+        lower_price:
+          type: number
+          format: double
+        market_maker:
+          $ref: '#/components/schemas/PoolProvider'
+        opened_at:
+          type: string
+          format: date-time
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        position_address:
+          $ref: '#/components/schemas/PubkeyDto'
+        state:
+          $ref: '#/components/schemas/TunaPositionDtoState'
+        total_deposit_usd:
+          type: number
+          format: double
+        total_value_usd:
+          type: number
+          format: double
+        total_withdrawn_usd:
+          type: number
+          format: double
+        updated_at:
+          type: string
+          format: date-time
+        upper_limit_order:
+          type:
+          - number
+          - 'null'
+          format: double
+        upper_price:
+          type: number
+          format: double
+    TunaLpPositionFlags:
+      type: object
+      required:
+      - auto_rebalancing
+      properties:
+        auto_compounding:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaLpPositionAutoCompounding'
+        auto_rebalancing:
+          type: boolean
+        lower_limit_order_swap_to_token:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaPositionPoolToken'
+        upper_limit_order_swap_to_token:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TunaPositionPoolToken'
+    TunaLpPositionInnerSwaps:
+      type: object
+      required:
+      - a_to_b
+      - amount_in
+      - amount_out
+      - fee_a
+      - fee_b
+      - fee_usd
+      properties:
+        a_to_b:
+          type: boolean
+        amount_in:
+          type: number
+          format: double
+        amount_out:
+          type: number
+          format: double
+        fee_a:
+          type: number
+          format: double
+        fee_b:
+          type: number
+          format: double
+        fee_usd:
+          type: number
+          format: double
+    TunaLpPositionLimitOrderSwap:
+      type: string
+      enum:
+      - no_swap
+      - swap_to_token_a
+      - swap_to_token_b
+    TunaLpPositionParameters:
+      type: object
+      required:
+      - lower_price
+      - upper_price
+      - lower_limit_order_swap
+      - upper_limit_order_swap
+      - auto_compound
+      - rebalance
+      - rebalance_threshold_ticks
+      properties:
+        auto_compound:
+          $ref: '#/components/schemas/TunaLpPositionAutoCompound'
+        lower_limit_order:
+          type:
+          - number
+          - 'null'
+          format: double
+        lower_limit_order_swap:
+          $ref: '#/components/schemas/TunaLpPositionLimitOrderSwap'
+        lower_price:
+          type: number
+          format: double
+        rebalance:
+          $ref: '#/components/schemas/TunaLpPositionRebalance'
+        rebalance_threshold_ticks:
+          type: integer
+          format: int32
+          minimum: 0
+        upper_limit_order:
+          type:
+          - number
+          - 'null'
+          format: double
+        upper_limit_order_swap:
+          $ref: '#/components/schemas/TunaLpPositionLimitOrderSwap'
+        upper_price:
+          type: number
+          format: double
+    TunaLpPositionRebalance:
+      type: string
+      enum:
+      - no_rebalance
+      - auto_rebalance
+    TunaLpPositionTokenPrices:
+      type: object
+      required:
+      - price_usd_a
+      - price_usd_b
+      properties:
+        pool_price:
+          type:
+          - number
+          - 'null'
+          format: double
+        price_usd_a:
+          type: number
+          format: double
+        price_usd_b:
+          type: number
+          format: double
+    TunaLpPositionTransfer:
+      type: object
+      required:
+      - amount_a
+      - amount_b
+      - amount_usd
+      properties:
+        amount_a:
+          type: number
+          format: double
+        amount_b:
+          type: number
+          format: double
+        amount_usd:
+          type: number
+          format: double
+    TunaLpPositionTriggerOrder:
+      type: object
+      required:
+      - trigger_type
+      properties:
+        trigger_price:
+          type:
+          - number
+          - 'null'
+          format: double
+        trigger_type:
+          $ref: '#/components/schemas/TunaLpPositionTriggerOrderType'
+    TunaLpPositionTriggerOrderType:
+      type: string
+      enum:
+      - lower_limit_order
+      - upper_limit_order
+      - liquidation
+    TunaLpPositionValue:
+      type: object
+      required:
+      - total_value_a
+      - total_value_b
+      - total_value_usd
+      - loan_funds_a
+      - loan_funds_b
+      - loan_funds_usd
+      - leverage
+      - closed
+      properties:
+        closed:
+          type: boolean
+        leverage:
+          type: number
+          format: double
+        loan_funds_a:
+          type: number
+          format: double
+        loan_funds_b:
+          type: number
+          format: double
+        loan_funds_usd:
+          type: number
+          format: double
+        total_value_a:
+          type: number
+          format: double
+        total_value_b:
+          type: number
+          format: double
+        total_value_usd:
+          type: number
+          format: double
+    TunaLpPositionsActionType:
+      type: string
+      enum:
+      - open_position
+      - close_position
+      - increase_liquidity
+      - decrease_liquidity
+      - repay_debt
+      - liquidate
+      - execute_limit_order
+      - collect_fees
+      - collect_rewards
+      - collect_and_compound_fees
+      - rebalance_position
+      - set_limit_orders
+      - set_flags
+      - set_rebalance_threshold
+    TunaLpPositionsStats:
+      type: object
+      required:
+      - time
+      - total_count
+      - over_1k_count
+      - over_10k_count
+      - fusion_total_value_usd
+      - orca_total_value_usd
+      - fusion_debt_usd
+      - orca_debt_usd
+      properties:
+        fusion_closed_by_limit_order_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        fusion_debt_usd:
+          type: number
+          format: double
+        fusion_liquidated_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        fusion_open_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        fusion_total_value_usd:
+          type: number
+          format: double
+        orca_closed_by_limit_order_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        orca_debt_usd:
+          type: number
+          format: double
+        orca_liquidated_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        orca_open_count:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        orca_total_value_usd:
+          type: number
+          format: double
+        over_10k_count:
+          type: integer
+          format: int32
+          description: Count of positions over 10000$
+        over_1k_count:
+          type: integer
+          format: int32
+          description: Count of positions over 1000$
+        time:
+          type: string
+          format: date-time
+        total_count:
+          type: integer
+          format: int32
+          description: Total positions count
+    TunaPositionDto:
+      type: object
+      required:
+      - address
+      - authority
+      - version
+      - state
+      - position_mint
+      - liquidity
+      - tick_lower_index
+      - tick_upper_index
+      - lower_limit_order_price
+      - upper_limit_order_price
+      - entry_price
+      - flags
+      - pool
+      - market_maker
+      - deposited_collateral_a
+      - deposited_collateral_b
+      - leverage
+      - max_leverage
+      - liquidation_price_lower
+      - liquidation_price_upper
+      - initial_debt_a
+      - initial_debt_b
+      - current_debt_a
+      - current_debt_b
+      - leftovers_a
+      - leftovers_b
+      - yield_a
+      - yield_b
+      - compounded_yield_a
+      - compounded_yield_b
+      - total_a
+      - total_b
+      - pnl_a
+      - pnl_b
+      - pnl_usd
+      - opened_at
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        compounded_yield_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        compounded_yield_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        current_debt_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        current_debt_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        deposited_collateral_a:
+          $ref: '#/components/schemas/TunaPositionTokenDepositedCollateral'
+        deposited_collateral_b:
+          $ref: '#/components/schemas/TunaPositionTokenDepositedCollateral'
+        entry_price:
+          type: number
+          format: double
+        flags:
+          $ref: '#/components/schemas/TunaLpPositionFlags'
+        initial_debt_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        initial_debt_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        leftovers_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        leftovers_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        leverage:
+          type: number
+          format: double
+        liquidation_price_lower:
+          type: number
+          format: double
+        liquidation_price_upper:
+          type: number
+          format: double
+        liquidity:
+          $ref: '#/components/schemas/U128Dto'
+        lower_limit_order_price:
+          type: number
+          format: double
+        market_maker:
+          $ref: '#/components/schemas/TunaPositionMarketMaker'
+        max_leverage:
+          type: number
+          format: double
+        opened_at:
+          type: string
+          format: date-time
+        pnl_a:
+          $ref: '#/components/schemas/TunaPositionTokenPnl'
+          description: Total PnL denominated/expressed in token A
+        pnl_b:
+          $ref: '#/components/schemas/TunaPositionTokenPnl'
+          description: Total PnL denominated/expressed in token B
+        pnl_usd:
+          $ref: '#/components/schemas/TunaPositionUsdPnl'
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        position_mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        state:
+          $ref: '#/components/schemas/TunaPositionDtoState'
+        tick_lower_index:
+          type: integer
+          format: int32
+        tick_upper_index:
+          type: integer
+          format: int32
+        total_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        total_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        upper_limit_order_price:
+          type: number
+          format: double
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+        yield_a:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        yield_b:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+    TunaPositionDtoState:
+      type: string
+      enum:
+      - open
+      - liquidated
+      - closed_by_limit_order
+      - closed
+    TunaPositionMarketMaker:
+      type: string
+      enum:
+      - fusion
+      - orca
+    TunaPositionPoolToken:
+      type: string
+      enum:
+      - a
+      - b
+    TunaPositionTokenDepositedCollateral:
+      type: object
+      required:
+      - amount
+      - usd
+      properties:
+        amount:
+          $ref: '#/components/schemas/I128Dto'
+        usd:
+          type: number
+          format: double
+    TunaPositionTokenPnl:
+      type: object
+      required:
+      - amount
+      - rate
+      properties:
+        amount:
+          $ref: '#/components/schemas/I128Dto'
+        rate:
+          type: number
+          format: double
+    TunaPositionUsdPnl:
+      type: object
+      required:
+      - amount
+      - rate
+      properties:
+        amount:
+          type: number
+          format: double
+        rate:
+          type: number
+          format: double
+    TunaSpotPositionDto:
+      type: object
+      required:
+      - address
+      - authority
+      - version
+      - state
+      - lower_limit_order_price
+      - upper_limit_order_price
+      - entry_price
+      - pool
+      - position_token
+      - collateral_token
+      - market_maker
+      - deposited_collateral
+      - initial_debt
+      - current_debt
+      - total
+      - leverage
+      - max_leverage
+      - liquidation_price
+      - pnl_usd
+      - opened_at
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        authority:
+          $ref: '#/components/schemas/PubkeyDto'
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        collateral_token:
+          $ref: '#/components/schemas/TunaPositionPoolToken'
+        current_debt:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        deposited_collateral:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        entry_price:
+          type: number
+          format: double
+        initial_debt:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        leverage:
+          type: number
+          format: double
+        liquidation_price:
+          type: number
+          format: double
+        lower_limit_order_price:
+          type: number
+          format: double
+        market_maker:
+          $ref: '#/components/schemas/TunaPositionMarketMaker'
+        max_leverage:
+          type: number
+          format: double
+        opened_at:
+          type: string
+          format: date-time
+        pnl_usd:
+          $ref: '#/components/schemas/TunaPositionUsdPnl'
+        pool:
+          $ref: '#/components/schemas/PoolDto'
+        position_token:
+          $ref: '#/components/schemas/TunaPositionPoolToken'
+        state:
+          $ref: '#/components/schemas/TunaSpotPositionDtoState'
+        total:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        upper_limit_order_price:
+          type: number
+          format: double
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+    TunaSpotPositionDtoState:
+      type: string
+      enum:
+      - open
+      - closed
+    U128Dto:
+      type: string
+      format: uint128
+      description: Unsigned 128-bit integer encoded as a decimal string.
+      example: '0'
+    U64Dto:
+      type: string
+      format: uint64
+      description: Unsigned 64-bit integer encoded as a decimal string.
+      example: '0'
+    UpdateStreamSubscriptionError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    UpdateStreamSubscriptionError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    ValidationErrorCodeErrorBody:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - validation_failed
+        data:
+          type: object
+          required:
+          - errors
+          properties:
+            errors:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+    ValidationErrorCodeValidationDetailsErrorBody:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - validation_failed
+        data:
+          type: object
+          required:
+          - errors
+          properties:
+            errors:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+    VaultDto:
+      type: object
+      required:
+      - address
+      - mint
+      - deposited_funds
+      - borrowed_funds
+      - supply_limit
+      - borrowed_shares
+      - deposited_shares
+      - interest_rate
+      - utilization
+      - supply_apy
+      - borrow_apy
+      - pyth_oracle_feed_id
+      - pyth_oracle_price_update
+      properties:
+        address:
+          $ref: '#/components/schemas/PubkeyDto'
+        borrow_apy:
+          type: number
+          format: double
+        borrowed_funds:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        borrowed_shares:
+          $ref: '#/components/schemas/U64Dto'
+        deposited_funds:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        deposited_shares:
+          $ref: '#/components/schemas/U64Dto'
+        interest_rate:
+          $ref: '#/components/schemas/U64Dto'
+        mint:
+          $ref: '#/components/schemas/PubkeyDto'
+        pyth_oracle_feed_id:
+          $ref: '#/components/schemas/PubkeyDto'
+        pyth_oracle_price_update:
+          $ref: '#/components/schemas/PubkeyDto'
+        supply_apy:
+          type: number
+          format: double
+        supply_limit:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        utilization:
+          type: number
+          format: double
+    VaultError400BadRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - bad_request
+    VaultError400Error:
+      oneOf:
+      - $ref: '#/components/schemas/VaultError400BadRequest'
+      - $ref: '#/components/schemas/BadRequestErrorCodeErrorBody'
+      type: object
+      discriminator:
+        propertyName: code
+        mapping:
+          bad_request: '#/components/schemas/VaultError400BadRequest'
+          invalid_body: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_path: '#/components/schemas/BadRequestErrorCodeErrorBody'
+          invalid_query: '#/components/schemas/BadRequestErrorCodeErrorBody'
+    VaultError404Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - not_found
+    VaultError500Error:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          enum:
+          - internal_error
+    VaultStatsDto:
+      type: object
+      required:
+      - date
+      - supply
+      - borrow
+      - supply_apy
+      - borrow_apr
+      properties:
+        borrow:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        borrow_apr:
+          type: number
+          format: double
+        date:
+          type: string
+          format: date
+        supply:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+        supply_apy:
+          type: number
+          format: double
+    VestingDto:
+      type: object
+      required:
+      - locked
+      - unlocked
+      - unlock_rate
+      - unlock_every_seconds
+      - unlock_cliff_seconds
+      properties:
+        locked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+          description: Amount of locked tokens remaining
+        locked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: The timestamp when the position has been locked
+        unlock_cliff_seconds:
+          type: integer
+          format: int32
+          description: The period in seconds after which the unlock starts. The first unlock occurs after 'locked_at (timestamp) + unlock_cliff_seconds + unlock_every_seconds'
+          minimum: 0
+        unlock_every_seconds:
+          type: integer
+          format: int32
+          description: How often tokens are unlocked in seconds
+          minimum: 0
+        unlock_rate:
+          $ref: '#/components/schemas/U64Dto'
+          description: The amount of tokens to unlock per unlock
+        unlocked:
+          $ref: '#/components/schemas/TokenAmountWithUsd'
+          description: Amount of tokens unlocked since the beginning of lock
+    WalletSubscription:
+      type: object
+      required:
+      - address
+      - topics
+      properties:
+        address:
+          type: string
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/WalletSubscriptionTopic'
+    WalletSubscriptionTopic:
+      type: string
+      enum:
+      - tuna_positions
+      - tuna_spot_positions
+      - lending_positions
+      - fusion_limit_orders
+      - staking_position
+      - trade_history
+      - order_history
+tags:
+- name: SSE
+  description: SSE stream
+- name: LpPositions
+  description: User LP positions
+- name: SpotPositions
+  description: User Spot positions
+- name: LendingPositions
+  description: User lending positions
+- name: LimitOrders
+  description: User limit orders
+- name: OrderHistory
+  description: User order history
+- name: StakingPositions
+  description: User staking positions
+- name: TradeHistory
+  description: User trade history
+- name: Leaderboards
+  description: Users and staking leaderboards
+- name: Markets
+  description: Market data
+- name: Pools
+  description: Pool data
+- name: Vaults
+  description: Vaults
+- name: Mints
+  description: Mint data
+- name: OraclePrices
+  description: Oracle prices
+- name: Stats
+  description: Stats
+- name: Quotes
+  description: Quote calculations

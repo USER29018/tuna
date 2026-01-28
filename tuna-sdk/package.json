@@ -1,0 +1,28 @@
+{
+  "name": "@crypticdot/defituna-monorepo",
+  "version": "2.0.0",
+  "private": false,
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "DefiTuna program and SDK",
+  "type": "module",
+  "scripts": {
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "clean": "anchor clean && turbo clean",
+    "release": "changeset publish -v"
+  },
+  "devDependencies": {
+    "eslint": "^9.14.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.14.0",
+    "turbo": "^2.5.0",
+    "vitest": "^3.1.1",
+    "rimraf": "^6.0.1",
+    "@changesets/cli": "^2.28.1",
+    "tsx": "^4.19.3",
+    "tsup": "^8.4.0"
+  },
+  "packageManager": "pnpm@10.16.1+sha512.0e155aa2629db8672b49e8475da6226aa4bdea85fdcdfdc15350874946d4f3c91faaf64cbdc4a5d1ab8002f473d5c3fcedcd197989cf0390f9badd3c04678706"
+}

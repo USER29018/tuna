@@ -1,0 +1,19 @@
+# Rust
+.anchor
+target/
+dist/
+sdk/js
+sdk/rust
+**/*.rs.bk
+
+.env
+.yarn
+.turbo
+generated/
+
+# Webstorm & Vscode
+.idea
+.vscode
+
+# Dependencies
+node_modules/

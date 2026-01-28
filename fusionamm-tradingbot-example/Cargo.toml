@@ -1,0 +1,30 @@
+[package]
+name = "fusionamm-tradingbot-example"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+# FusionAMM and DefiTuna SDK
+fusionamm-client = "1.0.47"
+fusionamm-sdk = "1.0.47"
+fusionamm-tx-sender = "1.0.5"
+
+# Solana
+solana-client = "2.2.7"
+solana-sdk = "2.2.2"
+solana-account-decoder = "2.2.7"
+spl-generic-token = "1.0.1"
+
+# Other dependencies
+anyhow = "1.0.95"
+clap = { version = "4.5", features = ["derive", "env"] }
+dotenvy = "0.15.7"
+futures = "0.3.30"
+log = "0.4.22"
+log-panics = { version = "2.1.0", features = ["with-backtrace"] }
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = "1.0.134"
+tokio = { version = "1.41.0", features = ["full"] }
+rand = "0.9.1"
+chrono = "0.4.41"
+fern = "0.7.1"

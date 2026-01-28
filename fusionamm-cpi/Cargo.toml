@@ -1,0 +1,20 @@
+[package]
+name = "fusionamm-cpi"
+version = "1.0.13"
+description = "CPI Adapter for FusionAMM"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "fusionamm_cpi"
+
+[features]
+default = ["cpi"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+
+[dependencies]
+anchor-lang = "=0.31.1"
